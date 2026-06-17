@@ -54,6 +54,14 @@ async def init_db():
         from app.database.models import Base
         Base.metadata.create_all(bind=engine)
         logger.info("Database initialized successfully")
+        
+        # Seed database schemas and initial data
+        from app.database.seed import seed_db
+        db = SessionLocal()
+        try:
+            seed_db(db, engine)
+        finally:
+            db.close()
     except Exception as e:
         logger.error(f"Failed to initialize database: {e}")
         raise
