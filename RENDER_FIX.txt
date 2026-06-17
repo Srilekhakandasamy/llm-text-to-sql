@@ -1,0 +1,26 @@
+RENDER.COM FIX - USE THIS USERNAME INSTEAD
+═══════════════════════════════════════════════════════════════════
+
+STEP 1: CREATE POSTGRESQL DATABASE
+
+When creating the database, use:
+
+NAME: llm-texttosql-db
+DATABASE: texttosql
+USER: llmuser          ← USE THIS INSTEAD OF "postgres"
+PASSWORD: (leave empty - auto-generate)
+REGION: (choose closest to you)
+
+REASON: Render doesn't allow "postgres" as username
+
+═══════════════════════════════════════════════════════════════════
+
+EVERYTHING ELSE STAYS THE SAME:
+- Service 2 (Backend): No changes
+- Service 3 (Frontend): No changes
+- Service 4 (Update Backend): No changes
+- Service 5 (Test): No changes
+
+The Database URL you copy will automatically have the correct username.
+
+═══════════════════════════════════════════════════════════════════

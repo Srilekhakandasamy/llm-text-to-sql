@@ -1,0 +1,422 @@
+═══════════════════════════════════════════════════════════════════════════
+           RENDER.COM DEPLOYMENT - COMPLETE STEP-BY-STEP GUIDE
+                    (After you log in to Render.com)
+═══════════════════════════════════════════════════════════════════════════
+
+OVERVIEW:
+You need to create 3 services:
+1. PostgreSQL Database (stores data)
+2. Backend Service (API - Docker container)
+3. Frontend Service (Website - Static files)
+
+═══════════════════════════════════════════════════════════════════════════
+STEP 1: CREATE POSTGRESQL DATABASE
+═══════════════════════════════════════════════════════════════════════════
+
+After logging in, you'll see the Render.com dashboard.
+
+1. Look at the TOP RIGHT corner
+   You'll see a button that says "New +" with a plus icon
+   Click on it
+
+2. A dropdown menu appears with options:
+   - Web Service
+   - Static Site
+   - PostgreSQL
+   - Redis
+   - etc.
+   
+   Click on "PostgreSQL"
+
+3. You'll see a form to create a database:
+
+   a) NAME field:
+      Type: llm-texttosql-db
+      (This is just a label for your database)
+
+   b) DATABASE field:
+      Type: texttosql
+      (This is the actual database name)
+
+   c) USER field:
+      Type: llmuser
+      (NOT postgres - Render doesn't allow that)
+      (This is the database user)
+
+   d) PASSWORD field:
+      Leave it EMPTY or let it auto-generate
+      (Render will create a secure password automatically)
+
+   e) Region field:
+      Choose the region closest to you
+      (e.g., Singapore, Mumbai, US East, etc.)
+
+   f) Scroll down and check "Free Tier"
+      Make sure it's selected (it should be by default)
+
+4. Click the button at the bottom:
+   "Create Database"
+   OR
+   "Deploy"
+
+5. WAIT 2-3 MINUTES
+   You'll see a loading screen
+   Status bar shows: Creating... → Building... → Live
+
+6. When status becomes "Live" (green):
+   Scroll down to find "Connections"
+   Look for "Internal Database URL"
+   
+   It will look like:
+   postgresql://user:password@dpg-xxx.onrender.com:5432/texttosql
+   
+   COPY THIS ENTIRE URL - You'll need it later!
+
+═══════════════════════════════════════════════════════════════════════════
+STEP 2: CREATE BACKEND SERVICE (DOCKER)
+═══════════════════════════════════════════════════════════════════════════
+
+After database is ready:
+
+1. Look at TOP RIGHT again
+   Click "New +" button again
+
+2. Select "Web Service"
+   (NOT Static Site, NOT PostgreSQL)
+
+3. You'll see: "Connect a repository"
+   
+   a) There's a button: "Public Git Repository"
+      Click on it
+      
+   b) A text field appears asking for repository URL
+      Paste: https://github.com/Srilekhakandasamy/llm-text-to-sql
+      
+   c) Click "Connect"
+      Render will connect to your GitHub repository
+
+4. A form appears to configure the service:
+
+   a) NAME field:
+      Type: llm-texttosql-backend
+      
+   b) RUNTIME field:
+      This might already show "Docker"
+      If not, scroll down and change it to Docker
+      
+   c) BUILD COMMAND field:
+      Leave EMPTY (Docker builds automatically)
+      
+   d) START COMMAND field:
+      Leave EMPTY (Docker runs automatically)
+      
+   e) REGION field:
+      Same region as your database
+      
+   f) BRANCH field:
+      Should show "main"
+      Keep it as "main"
+
+5. Scroll down to "Environment Variables"
+   
+   This is where you add settings for your backend
+   
+   You'll see fields like:
+   [KEY field] = [VALUE field]
+   
+   Add THREE variables:
+
+   VARIABLE 1:
+   KEY: DATABASE_URL
+   VALUE: (paste the PostgreSQL URL from Step 1)
+   
+   Example:
+   postgresql://user:password@dpg-xxx.onrender.com:5432/texttosql
+   
+   VARIABLE 2:
+   KEY: SECRET_KEY
+   VALUE: llm_secret_key_12345
+   
+   VARIABLE 3:
+   KEY: APP_ENV
+   VALUE: production
+
+6. Scroll to the bottom
+   Click "Create Web Service"
+   OR "Deploy"
+
+7. WAIT 5-10 MINUTES
+   You'll see build logs scrolling
+   It's installing Python, dependencies, building Docker image
+   
+   Status shows: Building... → Live
+   
+   When you see "Live" in green, it's ready!
+
+8. When "Live" appears:
+   At the top, you'll see your service URL
+   It looks like: https://llm-texttosql-backend.onrender.com
+   
+   COPY THIS URL - You'll need it later!
+
+═══════════════════════════════════════════════════════════════════════════
+STEP 3: CREATE FRONTEND SERVICE (STATIC SITE)
+═══════════════════════════════════════════════════════════════════════════
+
+After backend is "Live":
+
+1. Click "New +" button again (TOP RIGHT)
+
+2. Select "Static Site"
+   (NOT Web Service, NOT PostgreSQL)
+
+3. You'll see: "Connect a repository"
+   
+   a) Click "Public Git Repository"
+   
+   b) Paste repository URL:
+      https://github.com/Srilekhakandasamy/llm-text-to-sql
+      
+   c) Click "Connect"
+
+4. Configuration form appears:
+
+   a) NAME field:
+      Type: llm-texttosql-frontend
+      
+   b) BUILD COMMAND field:
+      Type: npm run build
+      (This builds React frontend)
+      
+   c) PUBLISH DIRECTORY field:
+      Type: dist
+      (This is where built files are located)
+      
+   d) ROOT DIRECTORY field:
+      Type: frontend
+      (This is the frontend folder in your repo)
+      
+   e) BRANCH field:
+      Should show "main"
+      Keep it as "main"
+
+5. IMPORTANT - Add Environment Variables:
+   
+   Scroll down to "Environment Variables"
+   
+   Add TWO variables:
+   
+   VARIABLE 1:
+   KEY: VITE_API_URL
+   VALUE: https://llm-texttosql-backend.onrender.com/api
+   
+   VARIABLE 2:
+   KEY: REACT_APP_API_URL
+   VALUE: https://llm-texttosql-backend.onrender.com/api
+
+6. Scroll to bottom
+   Click "Create Static Site"
+   OR "Deploy"
+
+7. WAIT 3-5 MINUTES
+   Render builds React frontend
+   Shows: Building... → Live
+   
+   When "Live" appears in green, it's ready!
+
+8. When "Live" appears:
+   At the top, you'll see your frontend URL
+   It looks like: https://llm-texttosql-frontend.onrender.com
+   
+   COPY THIS URL!
+
+═══════════════════════════════════════════════════════════════════════════
+STEP 4: UPDATE BACKEND WITH FRONTEND URL
+═══════════════════════════════════════════════════════════════════════════
+
+After frontend is "Live":
+
+1. Go back to Backend service:
+   Click on "llm-texttosql-backend" in your dashboard
+
+2. On the left side menu, click "Environment"
+
+3. You'll see your existing environment variables
+
+4. Scroll down to bottom and click "Add Environment Variable"
+
+5. Add TWO MORE variables:
+
+   VARIABLE 1:
+   KEY: REACT_APP_API_URL
+   VALUE: https://llm-texttosql-backend.onrender.com/api
+   
+   VARIABLE 2:
+   KEY: VITE_API_URL
+   VALUE: https://llm-texttosql-backend.onrender.com/api
+
+6. After adding each variable, click checkmark or "Save"
+
+7. The backend will AUTOMATICALLY REDEPLOY
+   You'll see a new deployment starting
+   Status: Building... → Live
+   
+   Wait for it to finish (2-3 minutes)
+
+═══════════════════════════════════════════════════════════════════════════
+STEP 5: TEST YOUR DEPLOYMENT
+═══════════════════════════════════════════════════════════════════════════
+
+After everything shows "Live":
+
+1. Open these URLs in your browser:
+
+   FRONTEND (the main website):
+   https://llm-texttosql-frontend.onrender.com
+   
+   You should see your React application
+   A form where you can type SQL queries
+
+2. BACKEND HEALTH CHECK:
+   https://llm-texttosql-backend.onrender.com/health
+   
+   You should see:
+   {"status":"healthy","service":"TextToSQL"}
+
+3. API DOCUMENTATION:
+   https://llm-texttosql-backend.onrender.com/docs
+   
+   You should see Swagger API documentation
+   Lists all API endpoints
+
+4. TEST SQL GENERATION:
+   Go to frontend URL
+   Type: "Get all users from India"
+   Click "Generate SQL"
+   
+   You should see generated SQL query
+
+═══════════════════════════════════════════════════════════════════════════
+TROUBLESHOOTING - IF SOMETHING DOESN'T WORK
+═══════════════════════════════════════════════════════════════════════════
+
+PROBLEM 1: Backend shows "Failed" instead of "Live"
+
+SOLUTION:
+1. Click on the backend service
+2. On left menu, click "Logs"
+3. Scroll down and read the error messages
+4. Common issues:
+   - DATABASE_URL is wrong
+   - SECRET_KEY is missing
+   - Check that DATABASE_URL doesn't have typos
+
+PROBLEM 2: Frontend loads but can't connect to backend
+
+SOLUTION:
+1. Check browser console (F12 → Console tab)
+2. Look for error messages
+3. Make sure VITE_API_URL environment variable is set correctly
+4. Clear browser cache (Ctrl+Shift+Delete)
+
+PROBLEM 3: First request is very slow (30 seconds)
+
+SOLUTION:
+This is NORMAL on free tier!
+Render "spins up" the service when needed
+First request takes time, subsequent requests are fast
+
+PROBLEM 4: Service keeps restarting
+
+SOLUTION:
+1. Check the Logs
+2. See what error is happening
+3. Common issue: Database not connecting
+   - Verify DATABASE_URL is correct
+   - Check it doesn't have special characters unescaped
+
+═══════════════════════════════════════════════════════════════════════════
+WHAT EACH SERVICE DOES
+═══════════════════════════════════════════════════════════════════════════
+
+PostgreSQL Database:
+- Stores all data
+- Like a digital filing cabinet
+- Render manages backups and security
+
+Backend Service (Docker):
+- The API (Application Programming Interface)
+- Runs your Python FastAPI code
+- Processes SQL generation requests
+- Communicates with database
+
+Frontend Service (Static):
+- The website users see
+- React application
+- Runs in browser
+- Calls backend API for SQL generation
+
+═══════════════════════════════════════════════════════════════════════════
+FREE TIER IMPORTANT NOTES
+═══════════════════════════════════════════════════════════════════════════
+
+✓ COMPLETELY FREE for small projects
+✓ 750 hours/month per service (enough for 1 service 24/7)
+✓ Services sleep after 15 minutes of no activity
+✓ First request after sleep takes ~30 seconds
+✓ Database: 0.5GB storage (enough for testing)
+✓ No credit card required
+
+LIMITATIONS:
+- Services pause if unused
+- Slower than paid tier
+- 0.5GB database limit
+- Bandwidth limits
+
+═══════════════════════════════════════════════════════════════════════════
+AFTER DEPLOYMENT - AUTO-UPDATES
+═══════════════════════════════════════════════════════════════════════════
+
+Every time you make changes:
+
+1. Edit files locally
+2. Run: git add .
+3. Run: git commit -m "Your message"
+4. Run: git push
+
+Render AUTOMATICALLY:
+- Detects the push
+- Pulls new code from GitHub
+- Rebuilds your services
+- Deploys new version
+- ZERO DOWNTIME!
+
+═══════════════════════════════════════════════════════════════════════════
+YOUR FINAL URLS (After everything is Live)
+═══════════════════════════════════════════════════════════════════════════
+
+Share these with others:
+
+🌐 Frontend (Main Website):
+   https://llm-texttosql-frontend.onrender.com
+
+📚 API Documentation:
+   https://llm-texttosql-backend.onrender.com/docs
+
+⚙️ Backend API:
+   https://llm-texttosql-backend.onrender.com
+
+═══════════════════════════════════════════════════════════════════════════
+SUMMARY - WHAT YOU'LL DO
+═══════════════════════════════════════════════════════════════════════════
+
+1. Click "New +" → PostgreSQL → Configure → Create
+2. Click "New +" → Web Service → GitHub → Configure → Create
+3. Click "New +" → Static Site → GitHub → Configure → Create
+4. Update Backend environment variables
+5. Test your URLs
+6. Done!
+
+TOTAL TIME: 30-40 minutes
+
+═══════════════════════════════════════════════════════════════════════════
