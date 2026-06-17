@@ -1,0 +1,156 @@
+╔══════════════════════════════════════════════════════════════════════╗
+║                 TextToSQL - FREE DEPLOYMENT GUIDE                   ║
+║                    Complete Step-by-Step Instructions               ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+RECOMMENDED: RENDER.COM (Completely Free for this project)
+
+═══════════════════════════════════════════════════════════════════════
+PHASE 1: GITHUB SETUP (5 minutes)
+═══════════════════════════════════════════════════════════════════════
+
+Step 1: Create GitHub Account
+  → Go to https://github.com/signup
+  → Sign up with email
+  → Verify email
+
+Step 2: Create New Repository
+  → Click "+" → "New repository"
+  → Name: texttosql
+  → Description: AI-Powered SQL Query Generator
+  → Public (IMPORTANT - required for free deployment)
+  → Click "Create repository"
+
+Step 3: Get Repository URL
+  → Copy the URL: https://github.com/YOUR_USERNAME/texttosql.git
+  → Save it somewhere
+
+═══════════════════════════════════════════════════════════════════════
+PHASE 2: PUSH CODE TO GITHUB (5 minutes)
+═══════════════════════════════════════════════════════════════════════
+
+Step 4: Configure Git
+  Open Command Prompt and run:
+
+  git config --global user.name "Your Name"
+  git config --global user.email "your.email@example.com"
+
+Step 5: Initialize Git in Project
+  cd E:\TextToSql
+  git init
+  git add .
+  git commit -m "Initial commit: TextToSQL application"
+
+Step 6: Add Remote and Push
+  git remote add origin https://github.com/YOUR_USERNAME/texttosql.git
+  git branch -M main
+  git push -u origin main
+
+  (Enter your GitHub username and password/token when prompted)
+
+Step 7: Verify on GitHub
+  → Go to https://github.com/YOUR_USERNAME/texttosql
+  → You should see all your files there
+
+═══════════════════════════════════════════════════════════════════════
+PHASE 3: RENDER.COM DEPLOYMENT (10 minutes)
+═══════════════════════════════════════════════════════════════════════
+
+Step 8: Sign Up on Render.com
+  → Go to https://render.com
+  → Click "Get started"
+  → Click "Sign up with GitHub"
+  → Authorize Render to access GitHub
+  → Click "Create account"
+
+Step 9: Create PostgreSQL Database
+  → Click "New +"
+  → Select "PostgreSQL"
+  → Name: texttosql-db
+  → Database: texttosql
+  → User: postgres
+  → Password: (auto-generated)
+  → Click "Create Database"
+  → Wait 2-3 minutes for database to be ready
+  → Copy the "Internal Database URL"
+
+Step 10: Deploy Backend
+  → Click "New +"
+  → Select "Web Service"
+  → Connect GitHub:
+    - "Public Git Repository"
+    - Paste: https://github.com/YOUR_USERNAME/texttosql
+    - Click Connect
+  → Configure:
+    - Name: texttosql-backend
+    - Runtime: Docker
+    - Region: (choose closest to you)
+    - Branch: main
+  → Add Environment Variables:
+    DATABASE_URL = (paste PostgreSQL URL)
+    SECRET_KEY = texttosql_secret_key_12345
+    APP_ENV = production
+    
+  → Click "Create Web Service"
+  → Wait 5-10 minutes for deployment
+  → Copy Backend URL
+
+Step 11: Deploy Frontend
+  → Click "New +"
+  → Select "Static Site"
+  → Connect GitHub repository
+  → Configure:
+    - Name: texttosql-frontend
+    - Build Command: npm run build
+    - Publish Directory: dist
+  → Click "Create Static Site"
+  → Wait 3-5 minutes
+  → Copy Frontend URL
+
+Step 12: Update Environment Variables
+  → Go back to Backend service
+  → Add environment variables:
+    REACT_APP_API_URL = https://texttosql-backend.onrender.com/api
+    VITE_API_URL = https://texttosql-backend.onrender.com/api
+  → Backend will auto-redeploy
+
+═══════════════════════════════════════════════════════════════════════
+PHASE 4: VERIFICATION (5 minutes)
+═══════════════════════════════════════════════════════════════════════
+
+Step 13: Test Your Deployment
+  ✓ Frontend: https://texttosql-frontend.onrender.com
+  ✓ Backend Health: https://texttosql-backend.onrender.com/health
+  ✓ API Docs: https://texttosql-backend.onrender.com/docs
+  
+Step 14: Test Features
+  • Try SQL generation on frontend
+  • Check API documentation at /docs
+  • Verify database connection
+
+═══════════════════════════════════════════════════════════════════════
+DEPLOYMENT COMPLETE!
+═══════════════════════════════════════════════════════════════════════
+
+Your application is now LIVE on the internet!
+
+Share these URLs:
+  Frontend: https://texttosql-frontend.onrender.com
+  API Docs: https://texttosql-backend.onrender.com/docs
+
+Tips:
+  • Services may sleep after 15 mins of inactivity (first request takes 30s)
+  • Check Render dashboard for logs
+  • Auto-redeploys when you push to GitHub
+  • Free tier gives 750 hours/month
+
+To make changes:
+  1. Edit files locally
+  2. Commit: git add . && git commit -m "Your message"
+  3. Push: git push
+  4. Render auto-deploys!
+
+═══════════════════════════════════════════════════════════════════════
+TOTAL TIME: ~30 minutes
+TOTAL COST: $0 (completely free!)
+═══════════════════════════════════════════════════════════════════════

@@ -1,0 +1,165 @@
+═══════════════════════════════════════════════════════════════════════
+                    LLM-TEXT-TO-SQL DEPLOYMENT
+                      QUICK REFERENCE CARD
+═══════════════════════════════════════════════════════════════════════
+
+TOTAL TIME: 30 minutes
+TOTAL COST: $0 (FREE)
+PLATFORM: Render.com
+
+═══════════════════════════════════════════════════════════════════════
+STEP 1: GITHUB ACCOUNT & REPOSITORY (5 min)
+═══════════════════════════════════════════════════════════════════════
+
+1. Create Account: https://github.com/signup
+2. Create Repository: https://github.com/new
+   - Name: llm-text-to-sql
+   - Make it PUBLIC
+3. Copy Repository URL
+
+═══════════════════════════════════════════════════════════════════════
+STEP 2: PUSH CODE TO GITHUB (5 min)
+═══════════════════════════════════════════════════════════════════════
+
+Open Command Prompt and run:
+
+git config --global user.name "Your Name"
+git config --global user.email "your.email@example.com"
+
+cd E:\TextToSql
+
+git init
+git add .
+git commit -m "Initial commit: LLM-Text-To-SQL"
+git remote add origin https://github.com/YOUR_USERNAME/llm-text-to-sql.git
+git branch -M main
+git push -u origin main
+
+═══════════════════════════════════════════════════════════════════════
+STEP 3: DEPLOY ON RENDER.COM (10 min)
+═══════════════════════════════════════════════════════════════════════
+
+A. Sign Up:
+   - Go to https://render.com
+   - "Sign up with GitHub"
+
+B. Create Database:
+   - "New +" → "PostgreSQL"
+   - Name: llm-texttosql-db
+   - Copy "Internal Database URL"
+
+C. Deploy Backend:
+   - "New +" → "Web Service"
+   - Connect GitHub repo
+   - Name: llm-texttosql-backend
+   - Runtime: Docker
+   - Environment Variables:
+     DATABASE_URL = (paste from PostgreSQL)
+     SECRET_KEY = llm_secret_key_12345
+     APP_ENV = production
+   - Wait 5-10 min
+
+D. Deploy Frontend:
+   - "New +" → "Static Site"
+   - Connect GitHub repo
+   - Name: llm-texttosql-frontend
+   - Build: npm run build
+   - Publish: dist
+   - Wait 3-5 min
+
+E. Update Backend URLs:
+   - Backend service → Environment
+   - Add:
+     REACT_APP_API_URL = https://llm-texttosql-backend.onrender.com/api
+     VITE_API_URL = https://llm-texttosql-backend.onrender.com/api
+
+═══════════════════════════════════════════════════════════════════════
+STEP 4: VERIFY DEPLOYMENT (5 min)
+═══════════════════════════════════════════════════════════════════════
+
+✓ Frontend: https://llm-texttosql-frontend.onrender.com
+✓ Backend Health: https://llm-texttosql-backend.onrender.com/health
+✓ API Docs: https://llm-texttosql-backend.onrender.com/docs
+
+Test LLM Features:
+✓ Try SQL generation
+✓ Check validation
+✓ View example queries
+
+═══════════════════════════════════════════════════════════════════════
+YOUR LIVE URLs (After Deployment)
+═══════════════════════════════════════════════════════════════════════
+
+Frontend: https://llm-texttosql-frontend.onrender.com
+Backend: https://llm-texttosql-backend.onrender.com
+API Docs: https://llm-texttosql-backend.onrender.com/docs
+
+═══════════════════════════════════════════════════════════════════════
+AUTOMATIC UPDATES
+═══════════════════════════════════════════════════════════════════════
+
+Every time you push to GitHub:
+
+git add .
+git commit -m "Your message"
+git push
+
+→ Render auto-builds and deploys (5-10 min)
+→ Zero downtime
+→ Live update
+
+═══════════════════════════════════════════════════════════════════════
+FEATURES DEPLOYED
+═══════════════════════════════════════════════════════════════════════
+
+✓ LLM-Powered SQL Generation
+✓ Natural Language Processing
+✓ SQL Validation
+✓ REST API with Swagger Docs
+✓ PostgreSQL Database
+✓ React Frontend
+✓ Real-time Processing
+✓ Production Ready
+
+═══════════════════════════════════════════════════════════════════════
+FREE TIER LIMITS
+═══════════════════════════════════════════════════════════════════════
+
+• 750 hours/month per service
+• Services sleep after 15 mins (auto-wake)
+• 0.5GB database storage
+• First request: 30 seconds (spin-up)
+
+═══════════════════════════════════════════════════════════════════════
+TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════════════
+
+Backend not responding?
+→ Check Render logs
+→ Verify DATABASE_URL
+→ Wait 30 seconds to spin up
+
+Frontend can't connect?
+→ Check browser console
+→ Verify VITE_API_URL
+→ Clear cache (Ctrl+Shift+Del)
+
+═══════════════════════════════════════════════════════════════════════
+WHAT YOU NEED
+═══════════════════════════════════════════════════════════════════════
+
+✓ GitHub account (free)
+✓ Render.com account (free)
+✓ Your project code (ready)
+✓ 30 minutes of time
+
+═══════════════════════════════════════════════════════════════════════
+READY TO DEPLOY?
+═══════════════════════════════════════════════════════════════════════
+
+1. Go to: https://github.com/signup
+2. Create account
+3. Come back and tell me your GitHub username
+4. I'll help you with next steps
+
+═══════════════════════════════════════════════════════════════════════

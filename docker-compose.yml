@@ -1,0 +1,112 @@
+
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: texttosql-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-texttosql}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/scripts/init_db.sql:/docker-entrypoint-initdb.d/01-init.sql
+      - ./database/scripts/seed_data.sql:/docker-entrypoint-initdb.d/02-seed.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - texttosql-network
+
+  # FastAPI Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: texttosql-backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-texttosql}
+      PYTHONUNBUFFERED: 1
+      CUDA_VISIBLE_DEVICES: 0
+      APP_ENV: development
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/configs:/app/configs
+      - ./ml-training/checkpoints:/app/checkpoints:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - texttosql-network
+
+  # React Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: texttosql-frontend
+    command: npm run dev
+    environment:
+      REACT_APP_API_URL: http://localhost:8000/api
+      VITE_API_URL: http://localhost:8000/api
+    ports:
+      - "3000:3000"
+      - "5173:5173"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - texttosql-network
+
+  # Redis (optional - for caching)
+  # Disabled temporarily to allow the stack to start even if Redis image pull fails.
+  # Re-enable when Docker registry connectivity is stable.
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: texttosql-redis
+  #   ports:
+  #     - "6379:6379"
+  #   networks:
+  #     - texttosql-network
+  #   healthcheck:
+  #     test: ["CMD", "redis-cli", "ping"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+
+
+  # Prometheus (monitoring)
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: texttosql-prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    networks:
+      - texttosql-network
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  prometheus_data:
+
+networks:
+  texttosql-network:
+    driver: bridge
