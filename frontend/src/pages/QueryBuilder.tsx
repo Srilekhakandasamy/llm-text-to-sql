@@ -126,6 +126,10 @@ export default function QueryBuilder() {
   useEffect(() => {
     if (selectedDbId.includes('customer')) {
       setQuestion('Top 10 customers by total spending');
+    } else if (selectedDbId.includes('library')) {
+      setQuestion('List all books available in the library');
+    } else if (selectedDbId.includes('hr')) {
+      setQuestion('Show average salary of staff per department');
     } else {
       setQuestion('Total quantity sold per product');
     }
@@ -148,6 +152,22 @@ export default function QueryBuilder() {
         'Show customers in Boston',
         'Show customers in New York',
         'List orders placed in May 2026',
+      ];
+    } else if (selectedDbId.includes('library')) {
+      return [
+        'List all books available in the library',
+        'Show active loans',
+        'Who borrowed the book "The Great Gatsby"?',
+        'Most popular book genres',
+        'Members who joined in 2026',
+      ];
+    } else if (selectedDbId.includes('hr')) {
+      return [
+        'Show average salary of staff per department',
+        'List staff hired in 2026',
+        'Show departments located in New York',
+        'Projects with a budget greater than 100000',
+        'List staff along with their department name',
       ];
     } else {
       return [

@@ -174,9 +174,14 @@ class ModelLoader:
         
         q_lower = question.lower()
         
-        # Check database context from prompt
+        # Check database context from prompt or question keywords
         db_context = "customers_db"
-        if "product" in q_lower or "price" in q_lower:
+        prompt_lower = prompt.lower()
+        if "book" in q_lower or "loan" in q_lower or "member" in q_lower or "library_db" in prompt_lower or "books" in prompt_lower:
+            db_context = "library_db"
+        elif "staff" in q_lower or "salary" in q_lower or "department" in q_lower or "project" in q_lower or "hr_db" in prompt_lower:
+            db_context = "hr_db"
+        elif "product" in q_lower or "price" in q_lower or "ecommerce_db" in prompt_lower:
             db_context = "ecommerce_db"
             
         logger.info(f"Mock SQL generation for question: '{question}' (DB: {db_context})")
@@ -201,7 +206,7 @@ class ModelLoader:
                 return "SELECT * FROM customers;"
                 
         # 2. Ecommerce DB Mock Queries
-        else:
+        elif db_context == "ecommerce_db":
             if "cheaper" in q_lower or "under" in q_lower or "less" in q_lower:
                 price = "100"
                 price_match = re.search(r"\d+", q_lower)
@@ -214,6 +219,34 @@ class ModelLoader:
                 return "SELECT po.id, p.name, po.quantity, po.order_date FROM product_orders po JOIN products p ON po.product_id = p.id WHERE po.order_date = '2026-05-05';"
             else:
                 return "SELECT * FROM products;"
+
+        # 3. Library DB Mock Queries
+        elif db_context == "library_db":
+            if "active" in q_lower:
+                return "SELECT * FROM loans WHERE status = 'Active';"
+            elif "gatsby" in q_lower:
+                return "SELECT m.name FROM members m JOIN loans l ON m.id = l.member_id JOIN books b ON b.id = l.book_id WHERE b.title = 'The Great Gatsby';"
+            elif "genre" in q_lower or "popular" in q_lower:
+                return "SELECT genre, COUNT(*) AS book_count FROM books GROUP BY genre ORDER BY book_count DESC;"
+            elif "2026" in q_lower:
+                return "SELECT * FROM members WHERE join_date >= '2026-01-01' AND join_date <= '2026-12-31';"
+            else:
+                return "SELECT * FROM books;"
+
+        # 4. HR DB Mock Queries
+        else:
+            if "average" in q_lower or "avg" in q_lower or "salary" in q_lower:
+                return "SELECT d.name, AVG(s.salary) AS avg_salary FROM departments d JOIN staff s ON d.id = s.department_id GROUP BY d.name;"
+            elif "hired" in q_lower or "2026" in q_lower:
+                return "SELECT * FROM staff WHERE hire_date >= '2026-01-01' AND hire_date <= '2026-12-31';"
+            elif "new york" in q_lower:
+                return "SELECT * FROM departments WHERE location = 'New York';"
+            elif "budget" in q_lower:
+                return "SELECT * FROM projects WHERE budget > 100000;"
+            elif "department name" in q_lower or "along with" in q_lower:
+                return "SELECT s.name, d.name AS department_name FROM staff s JOIN departments d ON s.department_id = d.id;"
+            else:
+                return "SELECT * FROM staff;"
 
 
 # Global model instance

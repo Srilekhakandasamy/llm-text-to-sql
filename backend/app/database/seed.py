@@ -55,6 +55,60 @@ SQLITE_CREATE_TABLES = [
       quantity INTEGER NOT NULL,
       order_date DATE NOT NULL
     );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS books (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title VARCHAR(255) NOT NULL,
+      author VARCHAR(255) NOT NULL,
+      genre VARCHAR(100) NOT NULL,
+      published_year INTEGER NOT NULL,
+      quantity INTEGER NOT NULL
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS members (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name VARCHAR(255) NOT NULL,
+      email VARCHAR(255) UNIQUE NOT NULL,
+      join_date DATE NOT NULL
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS loans (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      book_id INTEGER REFERENCES books(id) ON DELETE CASCADE,
+      member_id INTEGER REFERENCES members(id) ON DELETE CASCADE,
+      loan_date DATE NOT NULL,
+      return_date DATE,
+      status VARCHAR(50) NOT NULL
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS departments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name VARCHAR(255) NOT NULL,
+      budget NUMERIC(12, 2) NOT NULL,
+      location VARCHAR(255) NOT NULL
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS staff (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name VARCHAR(255) NOT NULL,
+      email VARCHAR(255) UNIQUE NOT NULL,
+      hire_date DATE NOT NULL,
+      salary NUMERIC(10, 2) NOT NULL,
+      department_id INTEGER REFERENCES departments(id) ON DELETE SET NULL
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS projects (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name VARCHAR(255) NOT NULL,
+      budget NUMERIC(12, 2) NOT NULL,
+      department_id INTEGER REFERENCES departments(id) ON DELETE SET NULL
+    );
     """
 ]
 
@@ -106,6 +160,60 @@ POSTGRES_CREATE_TABLES = [
       product_id INTEGER REFERENCES products(id) ON DELETE CASCADE,
       quantity INTEGER NOT NULL,
       order_date DATE NOT NULL
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS books (
+      id SERIAL PRIMARY KEY,
+      title VARCHAR(255) NOT NULL,
+      author VARCHAR(255) NOT NULL,
+      genre VARCHAR(100) NOT NULL,
+      published_year INTEGER NOT NULL,
+      quantity INTEGER NOT NULL
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS members (
+      id SERIAL PRIMARY KEY,
+      name VARCHAR(255) NOT NULL,
+      email VARCHAR(255) UNIQUE NOT NULL,
+      join_date DATE NOT NULL
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS loans (
+      id SERIAL PRIMARY KEY,
+      book_id INTEGER REFERENCES books(id) ON DELETE CASCADE,
+      member_id INTEGER REFERENCES members(id) ON DELETE CASCADE,
+      loan_date DATE NOT NULL,
+      return_date DATE,
+      status VARCHAR(50) NOT NULL
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS departments (
+      id SERIAL PRIMARY KEY,
+      name VARCHAR(255) NOT NULL,
+      budget NUMERIC(12, 2) NOT NULL,
+      location VARCHAR(255) NOT NULL
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS staff (
+      id SERIAL PRIMARY KEY,
+      name VARCHAR(255) NOT NULL,
+      email VARCHAR(255) UNIQUE NOT NULL,
+      hire_date DATE NOT NULL,
+      salary NUMERIC(10, 2) NOT NULL,
+      department_id INTEGER REFERENCES departments(id) ON DELETE SET NULL
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS projects (
+      id SERIAL PRIMARY KEY,
+      name VARCHAR(255) NOT NULL,
+      budget NUMERIC(12, 2) NOT NULL,
+      department_id INTEGER REFERENCES departments(id) ON DELETE SET NULL
     );
     """
 ]
@@ -171,6 +279,66 @@ ECOMMERCE_DB_SCHEMA = {
     ]
 }
 
+LIBRARY_DB_SCHEMA = {
+    "tables": [
+      {"name": "books", "columns": [
+        {"name": "id", "type": "INTEGER"},
+        {"name": "title", "type": "TEXT"},
+        {"name": "author", "type": "TEXT"},
+        {"name": "genre", "type": "TEXT"},
+        {"name": "published_year", "type": "INTEGER"},
+        {"name": "quantity", "type": "INTEGER"}
+      ]},
+      {"name": "members", "columns": [
+        {"name": "id", "type": "INTEGER"},
+        {"name": "name", "type": "TEXT"},
+        {"name": "email", "type": "TEXT"},
+        {"name": "join_date", "type": "DATE"}
+      ]},
+      {"name": "loans", "columns": [
+        {"name": "id", "type": "INTEGER"},
+        {"name": "book_id", "type": "INTEGER"},
+        {"name": "member_id", "type": "INTEGER"},
+        {"name": "loan_date", "type": "DATE"},
+        {"name": "return_date", "type": "DATE"},
+        {"name": "status", "type": "TEXT"}
+      ]}
+    ],
+    "foreign_keys": [
+      {"from_table": "loans", "from_column": "book_id", "to_table": "books", "to_column": "id"},
+      {"from_table": "loans", "from_column": "member_id", "to_table": "members", "to_column": "id"}
+    ]
+}
+
+HR_DB_SCHEMA = {
+    "tables": [
+      {"name": "departments", "columns": [
+        {"name": "id", "type": "INTEGER"},
+        {"name": "name", "type": "TEXT"},
+        {"name": "budget", "type": "NUMERIC"},
+        {"name": "location", "type": "TEXT"}
+      ]},
+      {"name": "staff", "columns": [
+        {"name": "id", "type": "INTEGER"},
+        {"name": "name", "type": "TEXT"},
+        {"name": "email", "type": "TEXT"},
+        {"name": "hire_date", "type": "DATE"},
+        {"name": "salary", "type": "NUMERIC"},
+        {"name": "department_id", "type": "INTEGER"}
+      ]},
+      {"name": "projects", "columns": [
+        {"name": "id", "type": "INTEGER"},
+        {"name": "name", "type": "TEXT"},
+        {"name": "budget", "type": "NUMERIC"},
+        {"name": "department_id", "type": "INTEGER"}
+      ]}
+    ],
+    "foreign_keys": [
+      {"from_table": "staff", "from_column": "department_id", "to_table": "departments", "to_column": "id"},
+      {"from_table": "projects", "from_column": "department_id", "to_table": "departments", "to_column": "id"}
+    ]
+}
+
 def seed_db(db: Session, engine):
     """Create target execution tables and seed initial database metadata and data."""
     is_sqlite = engine.url.drivername.startswith("sqlite")
@@ -212,6 +380,33 @@ def seed_db(db: Session, engine):
                 is_active=True
             )
             db.add(ecom_db)
+
+        # Check if library_db exists
+        lib_db = db.query(Database).filter(Database.id == "library_db").first()
+        if not lib_db:
+            logger.info("Seeding library_db metadata...")
+            lib_db = Database(
+                id="library_db",
+                name="Library DB",
+                description="Sample public library dataset containing books, members, and active/completed loans.",
+                schema_info=LIBRARY_DB_SCHEMA,
+                is_active=True
+            )
+            db.add(lib_db)
+
+        # Check if hr_db exists
+        hr_db_obj = db.query(Database).filter(Database.id == "hr_db").first()
+        if not hr_db_obj:
+            logger.info("Seeding hr_db metadata...")
+            hr_db_obj = Database(
+                id="hr_db",
+                name="HR & Projects DB",
+                description="Sample corporate HR database containing departments, staff members, and projects.",
+                schema_info=HR_DB_SCHEMA,
+                is_active=True
+            )
+            db.add(hr_db_obj)
+
         db.commit()
     except Exception as e:
         logger.error("Failed to seed database metadata: %s", e)
@@ -360,6 +555,87 @@ def seed_db(db: Session, engine):
                     "(15, 7, 2, '2026-05-15')"
                 ))
 
+            # Books
+            if "books" in inspect_res.get_table_names():
+                books_count = db.execute(text("SELECT COUNT(*) FROM books")).scalar()
+                if books_count == 0:
+                    logger.info("Seeding books table...")
+                    db.execute(text(
+                        "INSERT INTO books (id, title, author, genre, published_year, quantity) VALUES "
+                        "(1, 'The Great Gatsby', 'F. Scott Fitzgerald', 'Fiction', 1925, 3), "
+                        "(2, '1984', 'George Orwell', 'Dystopian', 1949, 5), "
+                        "(3, 'To Kill a Mockingbird', 'Harper Lee', 'Classic', 1960, 2), "
+                        "(4, 'The Hobbit', 'J.R.R. Tolkien', 'Fantasy', 1937, 4), "
+                        "(5, 'A Brief History of Time', 'Stephen Hawking', 'Science', 1988, 1)"
+                    ))
+
+            # Members
+            if "members" in inspect_res.get_table_names():
+                members_count = db.execute(text("SELECT COUNT(*) FROM members")).scalar()
+                if members_count == 0:
+                    logger.info("Seeding members table...")
+                    db.execute(text(
+                        "INSERT INTO members (id, name, email, join_date) VALUES "
+                        "(1, 'John Doe', 'john.doe@email.com', '2025-01-15'), "
+                        "(2, 'Jane Smith', 'jane.smith@email.com', '2025-03-22'), "
+                        "(3, 'Sam Brown', 'sam.brown@email.com', '2026-02-10'), "
+                        "(4, 'Lucy Heart', 'lucy.h@email.com', '2026-05-01')"
+                    ))
+
+            # Loans
+            if "loans" in inspect_res.get_table_names():
+                loans_count = db.execute(text("SELECT COUNT(*) FROM loans")).scalar()
+                if loans_count == 0:
+                    logger.info("Seeding loans table...")
+                    db.execute(text(
+                        "INSERT INTO loans (id, book_id, member_id, loan_date, return_date, status) VALUES "
+                        "(1, 1, 1, '2026-05-10', '2026-05-24', 'Returned'), "
+                        "(2, 2, 1, '2026-05-15', NULL, 'Active'), "
+                        "(3, 3, 2, '2026-05-12', '2026-05-20', 'Returned'), "
+                        "(4, 4, 3, '2026-05-20', NULL, 'Active'), "
+                        "(5, 1, 4, '2026-05-22', NULL, 'Active')"
+                    ))
+
+            # Departments
+            if "departments" in inspect_res.get_table_names():
+                depts_count = db.execute(text("SELECT COUNT(*) FROM departments")).scalar()
+                if depts_count == 0:
+                    logger.info("Seeding departments table...")
+                    db.execute(text(
+                        "INSERT INTO departments (id, name, budget, location) VALUES "
+                        "(1, 'Engineering', 500000.00, 'New York'), "
+                        "(2, 'Human Resources', 120000.00, 'Chicago'), "
+                        "(3, 'Marketing', 250000.00, 'San Francisco'), "
+                        "(4, 'Finance', 300000.00, 'New York')"
+                    ))
+
+            # Staff
+            if "staff" in inspect_res.get_table_names():
+                staff_count = db.execute(text("SELECT COUNT(*) FROM staff")).scalar()
+                if staff_count == 0:
+                    logger.info("Seeding staff table...")
+                    db.execute(text(
+                        "INSERT INTO staff (id, name, email, hire_date, salary, department_id) VALUES "
+                        "(1, 'Alice Johnson', 'alice.j@company.com', '2024-03-01', 95000.00, 1), "
+                        "(2, 'Bob Williams', 'bob.w@company.com', '2024-08-15', 80000.00, 1), "
+                        "(3, 'Carol Davis', 'carol.d@company.com', '2025-01-10', 65000.00, 2), "
+                        "(4, 'Dave Miller', 'dave.m@company.com', '2025-06-01', 75000.00, 3), "
+                        "(5, 'Eve Wilson', 'eve.w@company.com', '2026-02-15', 110000.00, 4)"
+                    ))
+
+            # Projects
+            if "projects" in inspect_res.get_table_names():
+                proj_count = db.execute(text("SELECT COUNT(*) FROM projects")).scalar()
+                if proj_count == 0:
+                    logger.info("Seeding projects table...")
+                    db.execute(text(
+                        "INSERT INTO projects (id, name, budget, department_id) VALUES "
+                        "(1, 'Project Alpha', 150000.00, 1), "
+                        "(2, 'Project Beta', 80000.00, 1), "
+                        "(3, 'Talent Acquisition', 30000.00, 2), "
+                        "(4, 'Global Campaign', 120000.00, 3)"
+                    ))
+
             # Reset PK sequences for postgres
             if not is_sqlite:
                 logger.info("Resetting PostgreSQL PK sequences...")
@@ -369,6 +645,12 @@ def seed_db(db: Session, engine):
                 db.execute(text("SELECT setval('payments_id_seq', COALESCE((SELECT MAX(id)+1 FROM payments), 1), false)"))
                 db.execute(text("SELECT setval('products_id_seq', COALESCE((SELECT MAX(id)+1 FROM products), 1), false)"))
                 db.execute(text("SELECT setval('product_orders_id_seq', COALESCE((SELECT MAX(id)+1 FROM product_orders), 1), false)"))
+                db.execute(text("SELECT setval('books_id_seq', COALESCE((SELECT MAX(id)+1 FROM books), 1), false)"))
+                db.execute(text("SELECT setval('members_id_seq', COALESCE((SELECT MAX(id)+1 FROM members), 1), false)"))
+                db.execute(text("SELECT setval('loans_id_seq', COALESCE((SELECT MAX(id)+1 FROM loans), 1), false)"))
+                db.execute(text("SELECT setval('departments_id_seq', COALESCE((SELECT MAX(id)+1 FROM departments), 1), false)"))
+                db.execute(text("SELECT setval('staff_id_seq', COALESCE((SELECT MAX(id)+1 FROM staff), 1), false)"))
+                db.execute(text("SELECT setval('projects_id_seq', COALESCE((SELECT MAX(id)+1 FROM projects), 1), false)"))
 
             db.commit()
             logger.info("Database seeding complete.")

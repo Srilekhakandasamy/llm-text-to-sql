@@ -74,6 +74,12 @@ def generate_explanation(sql: str, question: str, engine: str, api_key: str = No
     if "FROM ORDERS" in sql_upper or "JOIN ORDERS" in sql_upper: tables.append("orders")
     if "FROM PAYMENTS" in sql_upper or "JOIN PAYMENTS" in sql_upper: tables.append("payments")
     if "FROM PRODUCTS" in sql_upper or "JOIN PRODUCTS" in sql_upper: tables.append("products")
+    if "FROM BOOKS" in sql_upper or "JOIN BOOKS" in sql_upper: tables.append("books")
+    if "FROM MEMBERS" in sql_upper or "JOIN MEMBERS" in sql_upper: tables.append("members")
+    if "FROM LOANS" in sql_upper or "JOIN LOANS" in sql_upper: tables.append("loans")
+    if "FROM DEPARTMENTS" in sql_upper or "JOIN DEPARTMENTS" in sql_upper: tables.append("departments")
+    if "FROM STAFF" in sql_upper or "JOIN STAFF" in sql_upper: tables.append("staff")
+    if "FROM PROJECTS" in sql_upper or "JOIN PROJECTS" in sql_upper: tables.append("projects")
     
     if tables:
         parts.append(f"from the {', and '.join(tables)} table(s)")
